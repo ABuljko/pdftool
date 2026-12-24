@@ -7,8 +7,27 @@ edition = "2024"
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
 eframe = "0.38.1"
+hayro = "0.10.0"
 lopdf = "0.48.0"
 rfd = "0.18.0"
+
+# The crates that draw pages. They are very slow without optimization (seconds
+# for a scanned page), so optimize them even for a plain cargo run.
+[profile.dev.package]
+hayro = { opt-level = 2 }
+hayro-interpret = { opt-level = 2 }
+hayro-syntax = { opt-level = 2 }
+hayro-font = { opt-level = 2 }
+vello_cpu = { opt-level = 2 }
+vello_common = { opt-level = 2 }
+kurbo = { opt-level = 2 }
+fearless_simd = { opt-level = 2 }
+pic-scale = { opt-level = 2 }
+moxcms = { opt-level = 2 }
+zune-core = { opt-level = 2 }
+zune-jpeg = { opt-level = 2 }
+flate2 = { opt-level = 2 }
+zlib-rs = { opt-level = 2 }
 
 [lints.clippy]
 unwrap_used = "deny"
