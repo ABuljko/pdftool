@@ -1,3 +1,4 @@
+mod app;
 mod pages;
 mod pdf;
 
@@ -7,12 +8,12 @@ use std::path::PathBuf;
 use anyhow::{Result, bail};
 use clap::{Parser, Subcommand};
 
-/// Split, reorder and merge PDF files.
+/// Split, reorder and merge PDF files. Run it without arguments to open the window.
 #[derive(Parser)]
 #[command(version, about)]
 struct Cli {
     #[command(subcommand)]
-    command: Command,
+    command: Option<Command>,
 }
 
 #[derive(Subcommand)]
@@ -71,16 +72,17 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
-        Command::Info { input } => {
+        None => app::run(),
+        Some(Command::Info { input }) => {
             let count = pdf::page_count(&input)?;
             let word = if count == 1 { "page" } else { "pages" };
             // Not println!, because that panics when the output is closed early.
             writeln!(io::stdout(), "{}: {count} {word}", input.display())?;
             Ok(())
         }
-        Command::Split { .. } => bail!("split is not built yet"),
-        Command::Reorder { .. } => bail!("reorder is not built yet"),
-        Command::Merge { inputs, .. } => {
+        Some(Command::Split { .. }) => bail!("split is not built yet"),
+        Some(Command::Reorder { .. }) => bail!("reorder is not built yet"),
+        Some(Command::Merge { inputs, .. }) => {
             if inputs.len() < 2 {
                 bail!("merge needs at least two PDF files");
             }
